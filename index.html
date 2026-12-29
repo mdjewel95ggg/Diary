@@ -149,7 +149,6 @@
       border-bottom: 1px solid var(--line);
     }
 
-    /* টোক/বক্স ছাড়া সাদামাটা ছোট লোগো + "আমি লিখছি" / "তুমি লিখছ" */
     .sender-note {
       display: inline-flex;
       align-items: center;
@@ -218,7 +217,7 @@
 
       <div class="sender-note" id="senderBox">
         <svg id="senderLogo" viewBox="0 0 24 24" role="img" aria-label="লেখকের লোগো"></svg>
-        <span id="senderLabel">আমি লিখছি</span>
+        <span id="senderLabel">১ লিখছে</span>
       </div>
 
       <small id="num"></small>
@@ -260,13 +259,14 @@
   const db = getDatabase(app);
 
   const ACCOUNTS = {
-    "NJS349": { email: "user1@diary.example", label: "আমি" },
-    "143NJS": { email: "user2@diary.example", label: "তুমি" }
+    "NJS349": { email: "user1@diary.example", label: "আমি", userNo: 1 },
+    "143NJS": { email: "user2@diary.example", label: "তুমি", userNo: 2 }
   };
 
-  const start = [{ n: "আমি", d: "প্রথম পাতা", t: "এই ডায়েরিটা\nশুধু আমাদের দুজনের।" }];
+  const start = [{ n: "আমি", userNo: 1, d: "প্রথম পাতা", t: "এই ডায়েরিটা\nশুধু আমাদের দুজনের।" }];
 
   let me = "";
+  let myNo = 1;
   let mine = [];
   let index = 0;
   let sure = false;
@@ -279,7 +279,6 @@
   const boyArt = desk + '<path d="M48 97q0-40 22-40t22 34z" fill="#4f6d9a"/><circle cx="72" cy="42" r="15" fill="#f1c9a5"/><path d="M56 42q-2-22 20-19 14 2 12 17-14-2-18-10-4 9-14 12z" fill="#181217"/><path d="M80 70l18 18" stroke="#4f6d9a" stroke-width="9" stroke-linecap="round"/><path d="M150 60c-12-9-6-20 0-12 6-8 12 3 0 12z" fill="#ff4d7d"/>';
   const girlArt = desk + '<path d="M112 26q30-4 28 46l-32-6z" fill="#2a1220"/><path d="M108 91q0-34 22-34t22 40z" fill="#ff4d7d"/><circle cx="128" cy="42" r="15" fill="#f1c9a5"/><path d="M112 44q-1-24 20-21 16 3 12 22-6-13-14-16-6 11-18 15z" fill="#2a1220"/><path d="M120 70l-16 18" stroke="#ff4d7d" stroke-width="9" stroke-linecap="round"/><path d="M50 60c-12-9-6-20 0-12 6-8 12 3 0 12z" fill="#ff4d7d"/>';
 
-  // ছোট আলাদা লোগো (বক্স ছাড়া)
   const boyLogo =
     '<circle cx="12" cy="12" r="10" fill="#2563eb"/>' +
     '<circle cx="12" cy="9" r="3.4" fill="#fde68a"/>' +
@@ -295,22 +294,29 @@
     return new Date(ts).toLocaleString("bn-BD", { dateStyle: "long", timeStyle: "short" });
   }
 
+  function getUserNo(page) {
+    if (page.userNo === 1 || page.userNo === 2) return page.userNo;
+    if (page.email === "user2@diary.example" || page.n === "তুমি") return 2;
+    return 1;
+  }
+
   function show() {
     const entries = allEntries();
     if (!entries.length) return;
     index = Math.max(0, Math.min(index, entries.length - 1));
     const page = entries[index];
-    const isGirl = page.n === "তুমি";
+    const userNo = getUserNo(page);
+    const isTwo = userNo === 2;
 
-    $("who").textContent = page.n;
+    $("who").textContent = `${userNo} • ${page.n}`;
     $("when").textContent = page.d;
     $("body").textContent = page.t;
-    $("art").innerHTML = isGirl ? girlArt : boyArt;
-    $("art").setAttribute("aria-label", isGirl ? "ডায়েরি লিখছে একটি মেয়ে" : "ডায়েরি লিখছে একটি ছেলে");
+    $("art").innerHTML = isTwo ? girlArt : boyArt;
+    $("art").setAttribute("aria-label", isTwo ? "ডায়েরি লিখছে ২ নম্বর ইউজার" : "ডায়েরি লিখছে ১ নম্বর ইউজার");
 
-    $("senderLogo").innerHTML = isGirl ? girlLogo : boyLogo;
-    $("senderLogo").setAttribute("aria-label", isGirl ? "মেয়ের লোগো" : "ছেলের লোগো");
-    $("senderLabel").textContent = isGirl ? "তুমি লিখছ" : "আমি লিখছি";
+    $("senderLogo").innerHTML = isTwo ? girlLogo : boyLogo;
+    $("senderLogo").setAttribute("aria-label", isTwo ? "২ নম্বর ইউজারের লোগো" : "১ নম্বর ইউজারের লোগো");
+    $("senderLabel").textContent = isTwo ? "২ লিখছে" : "১ লিখছে";
 
     $("num").textContent = `পাতা ${(index + 1).toLocaleString("bn-BD")} / ${entries.length.toLocaleString("bn-BD")}`;
 
@@ -378,7 +384,8 @@
     }
 
     me = account.label;
-    $("name").textContent = "লিখছে: " + me;
+    myNo = account.userNo;
+    $("name").textContent = `লিখছে: ${myNo} (${me})`;
     $("err").textContent = "";
     $("lock").hidden = true;
     $("book").hidden = false;
@@ -392,6 +399,8 @@
           const v = child.val() || {};
           nextList.push({
             n: v.author || "অজানা",
+            userNo: v.userNo,
+            email: v.email || "",
             t: v.content || "",
             d: formatDate(v.createdAt)
           });
@@ -431,12 +440,14 @@
     try {
       await push(ref(db, "entries"), {
         author: me,
+        userNo: myNo,
+        email: auth.currentUser?.email || "",
         content,
         createdAt: serverTimestamp()
       });
       $("msg").value = "";
       setMode(false);
-      index = allEntries().length;
+      index = allEntries().length - 1;
       show();
     } catch {
       resetSave();
