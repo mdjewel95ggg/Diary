@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>আমাদের ডায়েরি</title>
+  <link href="https://fonts.googleapis.com/css2?family=Atma:wght@400&family=Galada&family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --paper: #1b151e;
+      --ink: #f7ecf2;
+      --muted: #c9a7b8;
+      --line: #3d2a36;
+      --rose: #ff4d7d;
+      --gold: #e8c67a;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 20px 14px;
+      font-family: 'Hind Siliguri', sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255, 77, 125, 0.22), transparent 52%),
+        radial-gradient(circle at 85% 85%, rgba(232, 198, 122, 0.08), transparent 45%),
+        linear-gradient(165deg, #0b090e 0%, #170d16 55%, #260f1d 100%);
+      background-attachment: fixed;
+    }
+    main { max-width: 460px; margin: auto; }
+    h1, h2 { font-family: Galada, cursive; font-weight: 400; margin: 0; }
+    small { display: block; color: var(--muted); font-size: .9rem; }
+
+    #cover {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 18px;
+      width: 100%;
+      min-height: 75vh;
+      border: 1px solid rgba(232, 198, 122, 0.32);
+      border-left: 18px solid #09060a;
+      border-radius: 4px 18px 18px 4px;
+      background: radial-gradient(circle at 50% 38%, rgba(255, 77, 125, 0.34), rgba(18, 10, 18, 0.96) 72%);
+      color: #ffe6ee;
+      font: inherit;
+      cursor: pointer;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.65);
+    }
+    #cover h1 { font-size: 2.8rem; color: var(--gold); text-shadow: 0 2px 14px rgba(255, 77, 125, 0.35); }
+    #cover .heart { font-size: 4rem; line-height: 1; color: var(--rose); text-shadow: 0 0 22px rgba(255, 77, 125, 0.65); }
+
+    #lock {
+      margin-top: 16vh;
+      padding: 28px 22px;
+      border-radius: 18px;
+      border: 1px solid rgba(232, 198, 122, 0.25);
+      background: linear-gradient(180deg, #1d1521, #120d14);
+      color: var(--ink);
+      text-align: center;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.65);
+    }
+    #lock h2 { color: var(--gold); }
+    .pass-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 14px 0;
+      border-bottom: 2px solid rgba(255, 77, 125, 0.65);
+    }
+    #lock input {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 0;
+      border: 0;
+      background: transparent;
+      color: #fff;
+      text-align: center;
+      font-size: 1.3rem;
+      letter-spacing: 1px;
+    }
+    #togglePass {
+      flex: 0 0 auto;
+      padding: 6px 12px;
+      border: 1px solid rgba(232, 198, 122, 0.45);
+      border-radius: 20px;
+      background: rgba(255, 77, 125, 0.14);
+      color: #ffd6e3;
+      font: 600 .9rem 'Hind Siliguri', sans-serif;
+      cursor: pointer;
+    }
+    #lock button[type="submit"], nav button {
+      border: 1px solid rgba(232, 198, 122, 0.35);
+      border-radius: 30px;
+      background: linear-gradient(135deg, #c91d56, #6e0e2f);
+      color: #fff;
+      font: 600 1rem 'Hind Siliguri', sans-serif;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+    }
+    #lock button[type="submit"] { width: 100%; padding: 12px; font-size: 1.1rem; }
+    #err { color: #ff809c; min-height: 1.5em; margin: 10px 0 0; }
+
+    .page {
+      position: relative;
+      background: linear-gradient(180deg, #211925 0%, #151018 100%);
+      color: var(--ink);
+      border: 1px solid rgba(232, 198, 122, 0.24);
+      border-radius: 14px;
+      padding: 22px 18px 16px;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.65);
+      text-align: center;
+      animation: turn .45s ease;
+      transform-origin: left;
+    }
+    .branch { position: absolute; top: 0; left: 0; width: 150px; pointer-events: none; opacity: .9; }
+    #read h2, #write h2 { font-size: 1.5rem; margin-top: 44px; color: var(--gold); }
+    .text, textarea {
+      width: 100%;
+      font-family: Atma, 'Hind Siliguri', cursive;
+      color: var(--ink);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .text { min-height: 165px; margin: 16px 0; font-size: 1.5rem; line-height: 1.65; }
+    textarea {
+      height: 195px;
+      resize: none;
+      border: 0;
+      border-bottom: 2px solid rgba(255, 77, 125, 0.6);
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 8px 8px 0 0;
+      padding: 10px;
+      font-size: 1.15rem;
+      line-height: 1.7;
+      margin: 12px 0;
+    }
+
+    #art {
+      display: block;
+      width: 100%;
+      max-width: 240px;
+      margin: 0 auto 10px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    /* টোক/বক্স ছাড়া সাদামাটা ছোট লোগো + "আমি লিখছি" / "তুমি লিখছ" */
+    .sender-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin: 2px auto 8px;
+      font-size: .92rem;
+      color: var(--muted);
+    }
+    #senderLogo {
+      width: 22px;
+      height: 22px;
+      flex: 0 0 auto;
+    }
+
+    nav { display: flex; gap: 8px; margin-top: 16px; }
+    nav button { flex: 1; padding: 11px; }
+    button:disabled { opacity: .35; cursor: not-allowed; }
+    button:focus-visible, textarea:focus, input:focus { outline: 3px solid var(--gold); }
+
+    .petal {
+      position: fixed;
+      bottom: -40px;
+      pointer-events: none;
+      color: var(--rose);
+      opacity: .32;
+      z-index: -1;
+      animation: rise 10s linear infinite;
+    }
+    @keyframes turn { from { transform: perspective(900px) rotateY(-28deg); opacity: .35; } }
+    @keyframes rise { to { transform: translate(30px, -115vh) rotate(25deg); } }
+    @media (prefers-reduced-motion: reduce) { .page, .petal { animation: none; } }
+  </style>
+</head>
+<body>
+<main>
+  <button id="cover" type="button">
+    <h1>আমাদের ডায়েরি</h1>
+    <span>গল্পটা তোমার আমার</span>
+    <span class="heart" aria-hidden="true">♥</span>
+    <span>খুলতে চাপ দাও</span>
+  </button>
+
+  <form id="lock" hidden>
+    <h2>তালা খোলো</h2>
+    <div class="pass-wrap">
+      <input id="pass" type="password" autocomplete="off" placeholder="পাসওয়ার্ড" aria-label="পাসওয়ার্ড" required>
+      <button id="togglePass" type="button" aria-pressed="false">দেখুন</button>
+    </div>
+    <button type="submit">খুলুন</button>
+    <p id="err" role="alert"></p>
+  </form>
+
+  <div id="book" hidden>
+    <section class="page" id="read">
+      <svg class="branch" viewBox="0 0 150 80" aria-hidden="true">
+        <path d="M0 12Q60 18 140 52M50 21Q75 8 98 12M82 30Q85 50 70 62" stroke="#b58376" stroke-width="3" fill="none"/>
+        <g fill="#ff4d7d">
+          <circle cx="30" cy="12" r="6"/><circle cx="55" cy="28" r="7"/><circle cx="98" cy="12" r="6"/>
+          <circle cx="112" cy="40" r="7"/><circle cx="140" cy="52" r="5"/><circle cx="70" cy="62" r="6"/><circle cx="84" cy="44" r="4"/>
+        </g>
+      </svg>
+      <h2 id="who"></h2>
+      <small id="when"></small>
+      <div class="text" id="body"></div>
+      <svg id="art" viewBox="0 0 200 110" role="img"></svg>
+
+      <div class="sender-note" id="senderBox">
+        <svg id="senderLogo" viewBox="0 0 24 24" role="img" aria-label="লেখকের লোগো"></svg>
+        <span id="senderLabel">আমি লিখছি</span>
+      </div>
+
+      <small id="num"></small>
+    </section>
+
+    <section class="page" id="write" hidden>
+      <h2>নতুন পাতা</h2>
+      <p id="name"></p>
+      <textarea id="msg" maxlength="4000" placeholder="মনের কথা লেখো..." aria-label="মনের কথা"></textarea>
+      <small id="hint">একবার জমা দিলে আর বদলানো যাবে না।</small>
+    </section>
+
+    <nav id="readNav">
+      <button id="prev" type="button">আগের পাতা</button>
+      <button id="next" type="button">পরের পাতা</button>
+      <button id="new" type="button">লিখব</button>
+    </nav>
+    <nav id="writeNav" hidden>
+      <button id="back" type="button">ফিরে যাই</button>
+      <button id="save" type="button">জমা দাও</button>
+    </nav>
+  </div>
+</main>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword, setPersistence, inMemoryPersistence } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { getDatabase, ref, push, onValue, query, orderByChild, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+  const app = initializeApp({
+    apiKey: "AIzaSyAlYMYLkYz-NxawTC6CvTY5dgxv4vlcY1Y",
+    authDomain: "website-information-f4b4e.firebaseapp.com",
+    databaseURL: "https://website-information-f4b4e-default-rtdb.firebaseio.com",
+    projectId: "website-information-f4b4e",
+    appId: "1:128399136590:web:e564ecdf8371d2fb9d701f"
+  });
+
+  const auth = getAuth(app);
+  const db = getDatabase(app);
+
+  const ACCOUNTS = {
+    "NJS349": { email: "user1@diary.example", label: "আমি" },
+    "143NJS": { email: "user2@diary.example", label: "তুমি" }
+  };
+
+  const start = [{ n: "আমি", d: "প্রথম পাতা", t: "এই ডায়েরিটা\nশুধু আমাদের দুজনের।" }];
+
+  let me = "";
+  let mine = [];
+  let index = 0;
+  let sure = false;
+  let subscribed = false;
+
+  const $ = (id) => document.getElementById(id);
+  const allEntries = () => start.concat(mine);
+
+  const desk = '<path d="M20 98H180" stroke="#e8c67a" stroke-opacity=".55" stroke-width="3"/><path d="M82 92l20-6 22 6z" fill="#ffe6ee" stroke="#ff4d7d"/>';
+  const boyArt = desk + '<path d="M48 97q0-40 22-40t22 34z" fill="#4f6d9a"/><circle cx="72" cy="42" r="15" fill="#f1c9a5"/><path d="M56 42q-2-22 20-19 14 2 12 17-14-2-18-10-4 9-14 12z" fill="#181217"/><path d="M80 70l18 18" stroke="#4f6d9a" stroke-width="9" stroke-linecap="round"/><path d="M150 60c-12-9-6-20 0-12 6-8 12 3 0 12z" fill="#ff4d7d"/>';
+  const girlArt = desk + '<path d="M112 26q30-4 28 46l-32-6z" fill="#2a1220"/><path d="M108 91q0-34 22-34t22 40z" fill="#ff4d7d"/><circle cx="128" cy="42" r="15" fill="#f1c9a5"/><path d="M112 44q-1-24 20-21 16 3 12 22-6-13-14-16-6 11-18 15z" fill="#2a1220"/><path d="M120 70l-16 18" stroke="#ff4d7d" stroke-width="9" stroke-linecap="round"/><path d="M50 60c-12-9-6-20 0-12 6-8 12 3 0 12z" fill="#ff4d7d"/>';
+
+  // ছোট আলাদা লোগো (বক্স ছাড়া)
+  const boyLogo =
+    '<circle cx="12" cy="12" r="10" fill="#2563eb"/>' +
+    '<circle cx="12" cy="9" r="3.4" fill="#fde68a"/>' +
+    '<path d="M6.5 19.5q0-4.2 5.5-4.2t5.5 4.2" fill="#fff"/>';
+
+  const girlLogo =
+    '<circle cx="12" cy="12" r="10" fill="#db2777"/>' +
+    '<circle cx="12" cy="9.2" r="3.3" fill="#fbcfe8"/>' +
+    '<path d="M7.2 19.5q0-4.2 4.8-4.2t4.8 4.2" fill="#ffe4ef"/>';
+
+  function formatDate(ts) {
+    if (!ts) return "এইমাত্র";
+    return new Date(ts).toLocaleString("bn-BD", { dateStyle: "long", timeStyle: "short" });
+  }
+
+  function show() {
+    const entries = allEntries();
+    if (!entries.length) return;
+    index = Math.max(0, Math.min(index, entries.length - 1));
+    const page = entries[index];
+    const isGirl = page.n === "তুমি";
+
+    $("who").textContent = page.n;
+    $("when").textContent = page.d;
+    $("body").textContent = page.t;
+    $("art").innerHTML = isGirl ? girlArt : boyArt;
+    $("art").setAttribute("aria-label", isGirl ? "ডায়েরি লিখছে একটি মেয়ে" : "ডায়েরি লিখছে একটি ছেলে");
+
+    $("senderLogo").innerHTML = isGirl ? girlLogo : boyLogo;
+    $("senderLogo").setAttribute("aria-label", isGirl ? "মেয়ের লোগো" : "ছেলের লোগো");
+    $("senderLabel").textContent = isGirl ? "তুমি লিখছ" : "আমি লিখছি";
+
+    $("num").textContent = `পাতা ${(index + 1).toLocaleString("bn-BD")} / ${entries.length.toLocaleString("bn-BD")}`;
+
+    $("prev").disabled = index === 0;
+    $("next").disabled = index === entries.length - 1;
+  }
+
+  function resetSave() {
+    sure = false;
+    $("save").textContent = "জমা দাও";
+    $("hint").textContent = "একবার জমা দিলে আর বদলানো যাবে না।";
+  }
+
+  function setMode(writing) {
+    $("write").hidden = $("writeNav").hidden = !writing;
+    $("read").hidden = $("readNav").hidden = writing;
+    resetSave();
+  }
+
+  for (let k = 0; k < 14; k++) {
+    const petal = document.createElement("span");
+    petal.className = "petal";
+    petal.textContent = "♥";
+    petal.setAttribute("aria-hidden", "true");
+    petal.style.cssText = `left:${(k * 37) % 97}%;font-size:${14 + (k % 4) * 7}px;animation-delay:-${k * 0.8}s;`;
+    document.body.append(petal);
+  }
+
+  $("cover").onclick = () => {
+    $("cover").hidden = true;
+    $("lock").hidden = false;
+    $("pass").focus();
+  };
+
+  $("togglePass").onclick = () => {
+    const input = $("pass");
+    const btn = $("togglePass");
+    const showText = input.type === "password";
+    input.type = showText ? "text" : "password";
+    btn.textContent = showText ? "লুকাও" : "দেখুন";
+    btn.setAttribute("aria-pressed", String(showText));
+    input.focus();
+  };
+
+  $("lock").onsubmit = async (e) => {
+    e.preventDefault();
+    const raw = $("pass").value.replace(/\s+/g, "").toUpperCase();
+    const account = ACCOUNTS[raw];
+
+    if (!account) {
+      $("err").textContent = "পাসওয়ার্ড মেলেনি। শুধু দুজনের জন্য অনুমোদিত।";
+      return;
+    }
+
+    $("err").textContent = "খুলছে...";
+    await setPersistence(auth, inMemoryPersistence);
+
+    try {
+      await signInWithEmailAndPassword(auth, account.email, raw);
+    } catch (err) {
+      $("err").textContent = err.code === "auth/invalid-credential"
+        ? "Firebase Auth-এ এই ইউজার/পাসওয়ার্ড মেলেনি।"
+        : "খোলা গেল না: " + (err.code || "");
+      return;
+    }
+
+    me = account.label;
+    $("name").textContent = "লিখছে: " + me;
+    $("err").textContent = "";
+    $("lock").hidden = true;
+    $("book").hidden = false;
+
+    if (!subscribed) {
+      subscribed = true;
+      const entriesQuery = query(ref(db, "entries"), orderByChild("createdAt"));
+      onValue(entriesQuery, (snap) => {
+        const nextList = [];
+        snap.forEach((child) => {
+          const v = child.val() || {};
+          nextList.push({
+            n: v.author || "অজানা",
+            t: v.content || "",
+            d: formatDate(v.createdAt)
+          });
+        });
+        mine = nextList;
+        if (!$("book").hidden && !$("read").hidden) show();
+      }, () => {
+        $("err").textContent = "পড়া গেল না। Rules আর Auth দেখো।";
+        $("lock").hidden = false;
+        $("book").hidden = true;
+      });
+    }
+
+    show();
+  };
+
+  $("prev").onclick = () => { index--; show(); };
+  $("next").onclick = () => { index++; show(); };
+  $("new").onclick = () => setMode(true);
+  $("back").onclick = () => { setMode(false); show(); };
+  $("msg").oninput = resetSave;
+
+  $("save").onclick = async () => {
+    const content = $("msg").value.trim();
+    if (!me || !content) {
+      $("hint").textContent = "লেখাটা খালি রাখা যাবে না।";
+      return;
+    }
+    if (!sure) {
+      sure = true;
+      $("save").textContent = "হ্যাঁ, জমা দাও";
+      $("hint").textContent = "নিশ্চিত? পরে আর বদলানো যাবে না।";
+      return;
+    }
+
+    $("save").disabled = true;
+    try {
+      await push(ref(db, "entries"), {
+        author: me,
+        content,
+        createdAt: serverTimestamp()
+      });
+      $("msg").value = "";
+      setMode(false);
+      index = allEntries().length;
+      show();
+    } catch {
+      resetSave();
+      $("hint").textContent = "জমা হয়নি। ইন্টারনেট আর Rules দেখো।";
+    } finally {
+      $("save").disabled = false;
+    }
+  };
+</script>
+</body>
+</html>
